@@ -1,8 +1,10 @@
 import requests
+import os
+from send_email import send_email
 
-api_key = "465920600be3429fa1c34f8160ff7e23"
-url = "https://newsapi.org/v2/top-headlines?sources=techcrunch&\
-apiKey=465920600be3429fa1c34f8160ff7e23"
+api_key = os.getenv("NEWS_API")
+url = f"https://newsapi.org/v2/top-headlines?sources=techcrunch&\
+apiKey={api_key}"
 
 # Make request
 request = requests.get(url)
@@ -10,7 +12,13 @@ request = requests.get(url)
 # Get a dictionary with data
 content = request.json()
 
+news = ""
 # Access the article titles and description
 for article in content["articles"]:
-    print(article["title"])
-    print(article["description"])
+    title = article["title"]
+    description = article["description"]
+
+    news = news + title + "\n" + description + 2*"\n"
+
+news = news.encode("utf-8")
+send_email(news)
